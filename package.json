@@ -1,0 +1,31 @@
+{
+  "name": "x-algorithm-radar",
+  "version": "1.0.0",
+  "description": "Automated commit radar for xai-org/x-algorithm + 100% local pre-flight linter for X posts & replies (EN/ZH).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "x-lint": "./bin/x-lint.mjs"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-radar.mjs",
+    "lint": "node bin/x-lint.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "keywords": [
+    "x-algorithm",
+    "twitter-algorithm",
+    "xai",
+    "creator-tools",
+    "linter",
+    "radar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/humantouch-labs/x-algorithm-radar.git"
+  },
+  "homepage": "https://humantouch-labs.github.io/x-algorithm-radar/",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

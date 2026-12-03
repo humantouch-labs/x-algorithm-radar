@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" data-theme="parchment">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>X Algorithm Radar · Live Diff Tracker & Pre-Flight Post Linter</title>
+  <meta name="description" content="Automated commit diff radar for xai-org/x-algorithm plus a 100% local, zero-upload pre-flight linter for X posts and replies (EN / 中文)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="parchment"] {
+      --bg: #F6F3EC; --elev: #FCFBF7; --soft: #EFECE3; --nav: rgba(246,243,236,.86);
+      --ink: #191815; --ink2: #4A473F; --ink3: #7A756A;
+      --line: rgba(25,24,21,.09); --line2: rgba(25,24,21,.16);
+      --blue: #1D9BF0; --blue-s: rgba(29,155,240,.11);
+      --good: #1F7A4C; --good-s: rgba(31,122,76,.11);
+      --warn: #B26A00; --warn-s: rgba(178,106,0,.11);
+      --bad: #B9382C; --bad-s: rgba(185,56,44,.10);
+      --shadow: 0 8px 26px rgba(25,24,21,.06);
+    }
+    [data-theme="titanium"] {
+      --bg: #0B0D11; --elev: #12151C; --soft: #181C25; --nav: rgba(11,13,17,.85);
+      --ink: #F2F4F8; --ink2: #B0B7C5; --ink3: #747D8F;
+      --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.16);
+      --blue: #2DA7F9; --blue-s: rgba(45,167,249,.14);
+      --good: #34C77B; --good-s: rgba(52,199,123,.14);
+      --warn: #F0B429; --warn-s: rgba(240,180,41,.14);
+      --bad: #F06A5E; --bad-s: rgba(240,106,94,.14);
+      --shadow: 0 12px 34px rgba(0,0,0,.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14.5px; line-height: 1.62; transition: background .2s, color .2s; }
+    .serif { font-family: "Newsreader", Georgia, "Songti SC", serif; letter-spacing: -.02em; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+    header.nav { position: sticky; top: 0; z-index: 40; background: var(--nav); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .nav-in { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15.5px; }
+    .dot-radar { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px var(--blue-s); }
+    .nav-r { display: flex; align-items: center; gap: 8px; }
+    .pill { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line2); background: var(--elev); font-size: 12.5px; font-weight: 500; color: var(--ink2); transition: .15s; }
+    .pill:hover { color: var(--ink); border-color: var(--ink3); }
+    .pill.star { background: var(--ink); color: var(--bg); border-color: transparent; font-weight: 600; }
+
+    .hero { padding: 44px 0 26px; }
+    .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.16; font-weight: 600; margin-bottom: 12px; }
+    .hero p { color: var(--ink2); max-width: 680px; font-size: 15px; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .meta-chip { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: var(--elev); border: 1px solid var(--line); color: var(--ink2); }
+    .meta-chip b { color: var(--ink); }
+
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin: 12px 0 24px; overflow-x: auto; }
+    .tab { padding: 10px 16px; font-weight: 600; font-size: 14px; color: var(--ink3); border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab.active { color: var(--ink); border-bottom-color: var(--blue); }
+
+    .panel { display: none; padding-bottom: 64px; }
+    .panel.active { display: block; }
+
+    /* Linter Layout */
+    .lint-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 20px; align-items: start; }
+    .card { background: var(--elev); border: 1px solid var(--line2); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .seg { display: inline-flex; background: var(--soft); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+    .seg button { padding: 5px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+    .seg button.active { background: var(--elev); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    textarea { width: 100%; min-height: 220px; resize: vertical; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg); color: var(--ink); padding: 14px; font: inherit; line-height: 1.65; outline: none; }
+    textarea:focus { border-color: var(--blue); }
+    .sample-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .sample-btn { font-size: 12px; padding: 4px 10px; border-radius: 7px; background: var(--soft); color: var(--ink2); border: 1px solid var(--line); }
+    .sample-btn:hover { color: var(--ink); border-color: var(--line2); }
+
+    .score-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .score-num { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+    .grade { padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 13px; }
+    .g-A { background: var(--good-s); color: var(--good); }
+    .g-B { background: var(--blue-s); color: var(--blue); }
+    .g-C { background: var(--warn-s); color: var(--warn); }
+    .g-D { background: var(--bad-s); color: var(--bad); }
+    .stat-line { font-size: 12px; color: var(--ink3); margin-bottom: 12px; }
+    .issue { padding: 11px 13px; border-radius: 11px; margin-bottom: 9px; border: 1px solid var(--line); }
+    .issue.high { background: var(--bad-s); border-color: rgba(185,56,44,.22); }
+    .issue.med { background: var(--warn-s); border-color: rgba(178,106,0,.22); }
+    .issue.low { background: var(--soft); }
+    .issue-t { font-weight: 600; font-size: 13.5px; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
+    .issue-d { font-size: 12.5px; color: var(--ink2); }
+    .issue-m { font-size: 11.5px; color: var(--ink3); margin-top: 4px; }
+    .pass { font-size: 12.5px; color: var(--good); padding: 4px 0; }
+
+    /* Radar Timeline */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .fchip { font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line2); background: var(--elev); color: var(--ink2); }
+    .fchip.active { background: var(--blue-s); color: var(--blue); border-color: var(--blue); font-weight: 600; }
+    .commit { background: var(--elev); border: 1px solid var(--line2); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .c-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .c-sha { font-weight: 600; color: var(--blue); }
+    .c-stat { font-size: 12px; color: var(--ink3); }
+    .sig-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .sig { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); }
+    .sig-notes { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; font-size: 13.5px; color: var(--ink2); }
+    .files-box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--ink2); }
+    .files-box div { padding: 2px 0; overflow-x: auto; white-space: nowrap; }
+    .b-add { color: var(--good); font-weight: 700; }
+    .b-mod { color: var(--blue); font-weight: 700; }
+    .b-del { color: var(--bad); font-weight: 700; }
+
+    /* Field Manual */
+    .guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .gcard { background: var(--elev); border: 1px solid var(--line2); border-radius: 14px; padding: 18px 20px; }
+    .gcard h3 { font-size: 15.5px; margin-bottom: 6px; }
+    .gcard p { font-size: 13.5px; color: var(--ink2); }
+    .gcard code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius: 5px; }
+
+    footer { border-top: 1px solid var(--line); padding: 26px 0 42px; font-size: 12.5px; color: var(--ink3); }
+    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .foot-in a { color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 820px) {
+      .lint-grid, .guide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <div class="brand">
+        <span class="dot-radar"></span>
+        <span>X Algorithm Radar</span>
+      </div>
+      <div class="nav-r">
+        <button class="pill" id="langBtn" type="button">中文</button>
+        <button class="pill" id="themeBtn" type="button">Dark</button>
+        <a class="pill star" href="https://github.com/humantouch-labs/x-algorithm-radar" target="_blank" rel="noopener">★ GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 class="serif" id="heroTitle">Track every silent change in <span class="mono" style="font-size:.82em;color:var(--blue)">xai-org/x-algorithm</span> &amp; lint drafts before posting.</h1>
+      <p id="heroDesc">Upstream pushes every update with the exact same commit message ("Open-source X Recommendation Algorithm"). This open-source radar parses real Rust/Python diffs every 6 hours and includes a 100% browser-local pre-flight linter.</p>
+      <div class="meta-bar" id="metaBar"></div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="linter" id="tabLinter" type="button">Pre-Flight Linter</button>
+      <button class="tab" data-tab="radar" id="tabRadar" type="button">Live Algorithm Radar</button>
+      <button class="tab" data-tab="guide" id="tabGuide" type="button">Module Field Manual</button>
+    </div>
+
+    <!-- Tab 1: Pre-Flight Linter -->
+    <section class="panel active" id="panel-linter">
+      <div class="lint-grid">
+        <div class="card">
+          <div class="mode-row">
+            <div class="seg">
+              <button class="active" data-mode="post" id="mPost" type="button">Main Post</button>
+              <button data-mode="reply" id="mReply" type="button">Reply</button>
+            </div>
+            <span class="mono" style="font-size:11.5px;color:var(--ink3)" id="privacyNote">100% local · zero server upload</span>
+          </div>
+          <textarea id="draftInput" placeholder="Paste your X post or reply draft (English or Chinese)..."></textarea>
+          <div class="sample-row">
+            <button class="sample-btn" data-sample="goodEn" type="button">Clean EN Post</button>
+            <button class="sample-btn" data-sample="badEn" type="button">Sloppy EN Post</button>
+            <button class="sample-btn" data-sample="goodZh" type="button">高质量中文帖</button>
+            <button class="sample-btn" data-sample="badZh" type="button">典型扣分中文评</button>
+          </div>
+        </div>
+        <div class="card" id="lintOut"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Live Algorithm Radar -->
+    <section class="panel" id="panel-radar">
+      <div class="filter-row" id="filterRow"></div>
+      <div id="radarList"></div>
+    </section>
+
+    <!-- Tab 3: Field Manual -->
+    <section class="panel" id="panel-guide">
+      <div class="guide-grid" id="guideGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div>MIT Open Source · Upstream data from <a href="https://github.com/xai-org/x-algorithm" target="_blank" rel="noopener">xai-org/x-algorithm</a></div>
+      <div>Maintained by <a href="https://github.com/humantouch-labs" target="_blank" rel="noopener">Human Touch Labs</a> · Makers of <a href="https://lanzhushou.com" target="_blank" rel="noopener">Lanzhushou (蓝助手)</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+      let mode = "post";
+      let activeMod = "all";
+      let radarData = null;
+
+      const I18N = {
+        en: {
+          langBtn: "中文",
+          heroTitle: 'Track every silent change in <span class="mono" style="font-size:.82em;color:var(--blue)">xai-org/x-algorithm</span> &amp; lint drafts before posting.',
+          heroDesc: 'Upstream pushes every update with the exact same commit message ("Open-source X Recommendation Algorithm"). This open-source radar parses real Rust/Python diffs every 6 hours and includes a 100% browser-local pre-flight linter.',
+          tabLinter: "Pre-Flight Linter", tabRadar: "Live Algorithm Radar", tabGuide: "Module Field Manual",
+          mPost: "Main Post", mReply: "Reply", privacy: "100% local · zero server upload",
+          ph: "Paste your X post or reply draft here (supports English & Chinese)...",
+          emptyHint: "Paste a draft on the left to inspect algorithm signals in real time.",
+          allMods: "All Modules",
+          noIssues: "Zero algorithm red flags found.",
+          guides: [
+            { h: "1. Anti-Spam & Dedup (`abuse-enforcement-service/`)", p: "Contains `dedup_cache.rs`, `invited_reply.rs`, and `safety_checks.rs`. Avoid copy-paste reply templates, repeated wording across threads, and f4f engagement bait." },
+            { h: "2. Negative Sentiment Demotion (`grox/flows/upa/`)", p: "Includes `task_apply_negative_sentiment_label.py` and negativity demotion scoring. Sharp opinions work well; pure insults and rage-bait lose distribution." },
+            { h: "3. Author & Immersive Engagement (`home-mixer/`)", p: "Hydrators like `author_engagement_counts_hydrator.rs` and `immersive_post_engagement_counts_hydrator.rs` feed live interaction depth into Phoenix ranking. Early author replies matter." },
+            { h: "4. Native Format & External Links", p: "Keep main posts native with scannable 2–4 paragraph spacing. Put off-platform URLs in the first reply instead of the root tweet, and skip hashtag stuffing." },
+          ],
+        },
+        zh: {
+          langBtn: "English",
+          heroTitle: '实时追踪 <span class="mono" style="font-size:.82em;color:var(--blue)">xai-org/x-algorithm</span> 静默源码改动，并在发帖前做本地算法体检。',
+          heroDesc: 'xAI 每次同步开源算法都只写同一句无说明的提交信息（"Open-source X Recommendation Algorithm"）。本项目每 6 小时自动解析真实 Rust/Python Diff 变动，并附带 100% 纯前端本地运行的发帖/回复体检器。',
+          tabLinter: "发布前算法体检", tabRadar: "算法源码变动雷达", tabGuide: "核心模块实战速查",
+          mPost: "检测主帖", mReply: "检测回复", privacy: "纯浏览器本地计算 · 零上传",
+          ph: "在这里粘贴准备发到 X 的主帖或回复草稿（支持中文 / 英文）……",
+          emptyHint: "在左侧输入草稿，右侧实时给出 0–100 分算法健康度与扣分明细。",
+          allMods: "全部模块",
+          noIssues: "未发现明显算法扣分红线，可以直接发。",
+          guides: [
+            { h: "1. 反垃圾与去重缓存（`abuse-enforcement-service/`）", p: "包含 `dedup_cache.rs`、`invited_reply.rs`、`safety_checks.rs`。严禁复制粘贴模板评论、高频撞词以及拉互关/扣 1 引流。" },
+            { h: "2. 负面情绪降权（`grox/flows/upa/`）", p: "已上线 `task_apply_negative_sentiment_label.py` 与负面情绪降权系数。有理有据的犀利观点很吃香，纯人身攻击和情绪发泄会被降权。" },
+            { h: "3. 作者与沉浸流互动信号（`home-mixer/`）", p: "`author_engagement_counts_hydrator.rs` 与 `immersive_post_engagement_counts_hydrator.rs` 会把实时互动深度注入 Phoenix 排序——发帖后前 2 小时及时回复自家评论很关键。" },
+            { h: "4. 原生排版与外链策略", p: "主帖保持原生内容与 2–4 段清晰空行；把外链放进首条自评而不是主帖正文；去掉无意义的 # 标签堆砌。" },
+          ],
+        },
+      };
+
+      const SAMPLES = {
+        goodEn: { mode: "post", text: "Switched my scheduled polling agents to event triggers.\n\nCut idle API runs by 90% and shaved half the latency off every alert.\n\nLesson learned: polling is usually just lazy architecture." },
+        badEn: { mode: "post", text: "Great point! Thanks for sharing this game-changer 🚀🚀🚀 Check out https://example.com #AI #SaaS #Growth f4f idiot" },
+        goodZh: { mode: "post", text: "实测把定时巡查脚本改成事件触发后，每天空跑次数从 280 次掉到 12 次。\n\n账单直接省了九成，而且半夜不再被一堆无效日志吵醒。\n\n做工具省钱最快的方式往往不是换更便宜的模型，而是先砍掉无意义的调用。" },
+        badZh: { mode: "reply", text: "感谢分享！一针见血，底层逻辑太对了！深有同感！！！🚀🚀🚀 #AI #效率 互关必回" },
+      };
+
+      // Client-side mirror of lib/linter.mjs (zero external deps)
+      const EN_SLOP_RE = /\b(great\s+point|thanks\s+for\s+sharing|game[\s-]?changer|delve\s+into|in\s+today'?s\s+fast[\s-]?paced|unlock\s+the\s+power|let'?s\s+dive\s+in|couldn'?t\s+agree\s+more|spot\s+on|this\s+is\s+huge|truly\s+insightful|food\s+for\s+thought)\b/gi;
+      const ZH_SLOP_RE = /(感谢分享|一针见血|引人深思|耐人寻味|归根结底|总而言之|综上所述|深以为然|所言极是|底层逻辑|双向奔赴|不可否认|赋能|抓手|闭环思维|深有同感[！!]?)/g;
+      const NEG_EN_RE = /\b(idiot|stupid|moron|trash|garbage|scam|fraud|pathetic|loser|shut\s+up|clown|braindead|worthless)\b/gi;
+      const NEG_ZH_RE = /(傻逼|脑残|智障|垃圾玩意|全是骗子|割韭菜的狗|滚出去|闭嘴吧|弱智|煞笔|纯纯智商税)/g;
+      const BAIT_RE = /(互关|互粉|必回关|求关注|扣\s*1\s*领|f4f|follow\s*4\s*follow|follow\s*back|drop\s+your\s+handle|gm\s+fam)/gi;
+      const URL_RE = /https?:\/\/[^\s)]+/gi;
+      const TAG_RE = /[#＃][^\s#＃]+/g;
+      const MENTION_RE = /@[A-Za-z0-9_]{1,15}/g;
+      const EMOJI_RE = /\p{Extended_Pictographic}/gu;
+
+      function lint(raw, m) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        const urls = text.match(URL_RE) || [];
+        const extUrls = urls.filter((u) => !/^https?:\/\/(x\.com|twitter\.com)\//i.test(u));
+        const tags = text.match(TAG_RE) || [];
+        const mentions = text.match(MENTION_RE) || [];
+        const emojis = text.match(EMOJI_RE) || [];
+        const isZh = (text.match(/[\u4e00-\u9fff]/g) || []).length >= 4;
+        let score = 100;
+        const issues = [], passes = [];
+        const add = (sev, w, enT, zhT, enF, zhF, ms = []) => { score -= w; issues.push({ sev, w, enT, zhT, enF, zhF, ms: [...new Set(ms)].slice(0, 6) }); };
+        const ok = (en, zh) => passes.push({ en, zh });
+
+        if (m === "post" && extUrls.length) add("high", 18, `External link in main post (${extUrls.length})`, `主帖正文直接带外链（${extUrls.length} 个）`, "Move external URLs into your first self-reply to protect initial reach.", "建议主帖不放外链，把链接移到首条自评里保冷启动推荐。", extUrls);
+        else if (m === "post") ok("No off-platform link in main post", "主帖正文无外链导流");
+
+        const neg = [...(text.match(NEG_EN_RE) || []), ...(text.match(NEG_ZH_RE) || [])];
+        if (neg.length) add("high", Math.min(28, 16 + neg.length * 6), `Negative / hostile wording (${neg.length})`, `命中负面/攻击性措辞（${neg.length} 处）`, "Triggers negativity demotion signals in x-algorithm. Critique ideas, not people.", "易命中算法负面情绪降权，建议摆事实与实测细节替代纯宣泄。", neg);
+        else ok("Clean tone (no hostile rage-bait)", "语气自然，无明显负面攻击词");
+
+        const slop = [...(text.match(EN_SLOP_RE) || []), ...(text.match(ZH_SLOP_RE) || [])];
+        if (slop.length) add("high", Math.min(26, 12 + slop.length * 7), `AI template clichés (${slop.length})`, `检测到常见 AI 模板腔（${slop.length} 处）`, "Delete generic praise and replace with one concrete detail or lived take.", "删掉客套模板词，直接切入一个具体细节或真实体验。", slop);
+        else ok("Zero AI template clichés", "未检测到一眼假的 AI 模板套话");
+
+        const bait = text.match(BAIT_RE) || [];
+        if (bait.length) add("high", 24, "Follow-for-follow / engagement bait", "命中拉互关/诱导互动特征词", "High spam enforcement risk. Remove f4f or reply-bait phrases.", "极易触发反垃圾策略降权，建议直接移除。", bait);
+
+        if (tags.length >= 2 || (m === "reply" && tags.length >= 1)) add("med", Math.min(18, tags.length * 7), `Too many hashtags (${tags.length})`, `话题 # 标签偏多（${tags.length} 个）`, "X ranking relies on semantic signals, not hashtag stuffing. Keep 0–1.", "X 已靠语义推荐而非标签匹配，建议清掉多余 # 标签。", tags);
+        else ok("Clean hashtag hygiene", "无 # 标签堆砌");
+
+        if (mentions.length >= (m === "reply" ? 3 : 4)) add("med", 12, `Excessive @mentions (${mentions.length})`, `@提及账号过多（${mentions.length} 个）`, "Limit mentions to 1–2 directly relevant accounts.", "单条连 @ 太多号像群发广告，建议只留 1–2 个。", mentions);
+        if (emojis.length >= (m === "reply" ? 3 : 5) || /[！!]{3,}/.test(text)) add("low", 8, `Dense emojis / exclamations (${emojis.length})`, `表情或感叹号偏密（${emojis.length} 个）`, "Trim to 0–1 natural emojis to avoid marketing-copy feel.", "表情和感叹号过多会放大营销味，建议压到 0–1 个。", emojis.slice(0, 5));
+        if (m === "post" && text.length >= 140 && lines.length === 1) add("med", 12, "Wall of text without paragraph breaks", "超 140 字无空行分段", "Split into 2–4 crisp short paragraphs for mobile dwell time.", "手机端大段挤在一起容易被划走，建议拆成 2–4 个短段留空行。");
+        else if (m === "post" && text.length >= 80 && lines.length >= 2) ok("Scannable multi-paragraph layout", "分段清爽，适合移动端阅读");
+
+        if (m === "reply") {
+          const cl = text.replace(/@\w+|https?:\/\/\S+/g, "").trim().length;
+          if (cl > (isZh ? 80 : 240)) add("low", 8, `Reply runs long (${cl} chars)`, `回复偏长（${cl} 字）`, "Punchy replies focused on one point earn higher author reply rates.", "评论区短中句更容易被楼主接话或点赞。");
+          if (isZh && cl <= 6 && /^(?:别|不要|少|拉倒|算了|省省)/.test(text.replace(/[\s\p{P}]/gu, ""))) add("med", 10, "Abrupt imperative micro-reply", "无主语极短命令句，易显得呛人", "Add a tiny bit of context so it doesn't read dismissive.", "4–6 字的「别XX了」脱离语境像在呛人，建议补半句上下文。", [text]);
+        }
+
+        score = Math.max(0, Math.min(100, score));
+        const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 55 ? "C" : "D";
+        return { score, grade, stats: { chars: text.length, lines: lines.length, urls: urls.length, tags: tags.length }, issues, passes };
+      }
+
+      function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function fmtCode(s) { return esc(s).replace(/`([^`]+)`/g, '<code class="mono">$1</code>'); }
+
+      function renderLinter() {
+        const t = I18N[lang];
+        const box = document.getElementById("lintOut");
+        const r = lint(document.getElementById("draftInput").value, mode);
+        if (!r) { box.innerHTML = `<div style="color:var(--ink3);padding:24px 6px">${esc(t.emptyHint)}</div>`; return; }
+        box.innerHTML = `
+          <div class="score-head">
+            <div>
+              <div style="font-size:12px;color:var(--ink3)">${lang === "zh" ? "算法信号健康分" : "Signal Health Score"}</div>
+              <div class="score-num mono">${r.score}<span style="font-size:16px;color:var(--ink3)">/100</span></div>
+            </div>
+            <span class="grade g-${r.grade} mono">Grade ${r.grade}</span>
+          </div>
+          <div class="stat-line mono">${r.stats.chars} ${lang === "zh" ? "字" : "chars"} · ${r.stats.lines} ${lang === "zh" ? "段" : "paras"} · ${r.stats.urls} URLs · ${r.stats.tags} #tags</div>
+          ${r.issues.length ? r.issues.map((it) => `
+            <div class="issue ${it.sev}">
+              <div class="issue-t"><span>${esc(lang === "zh" ? it.zhT : it.enT)}</span><span class="mono">-${it.w}</span></div>
+              <div class="issue-d">${esc(lang === "zh" ? it.zhF : it.enF)}</div>
+              ${it.ms.length ? `<div class="issue-m mono">${lang === "zh" ? "命中" : "Matched"}: ${esc(it.ms.join(", "))}</div>` : ""}
+            </div>`).join("") : `<div class="issue" style="background:var(--good-s);border-color:rgba(31,122,76,.22);color:var(--good);font-weight:600">✓ ${esc(t.noIssues)}</div>`}
+          <div style="margin-top:10px">${r.passes.map((p) => `<div class="pass">✓ ${esc(lang === "zh" ? p.zh : p.en)}</div>`).join("")}</div>
+        `;
+      }
+
+      function renderRadar() {
+        const t = I18N[lang];
+        const meta = document.getElementById("metaBar");
+        const frow = document.getElementById("filterRow");
+        const list = document.getElementById("radarList");
+        if (!radarData) { list.innerHTML = `<div class="card">Loading live commits...</div>`; return; }
+
+        const latest = radarData.commits[0];
+        meta.innerHTML = `
+          <span class="meta-chip">Upstream: <b class="mono">${esc(radarData.upstream)}</b> (★ ${Number(radarData.repo.stars || 0).toLocaleString()})</span>
+          <span class="meta-chip">${lang === "zh" ? "最新同步" : "Latest Commit"}: <b class="mono">${esc(latest.shortSha)}</b> (${esc(latest.date.slice(0, 10))})</span>
+          <span class="meta-chip">${lang === "zh" ? "同步频率" : "Auto-Sync"}: <b class="mono">Every 6h (GitHub Actions)</b></span>
+        `;
+
+        const mods = new Map();
+        for (const c of radarData.commits) for (const s of c.signals) if (!mods.has(s.id)) mods.set(s.id, lang === "zh" ? s.zh : s.en);
+        frow.innerHTML = `<button class="fchip ${activeMod === "all" ? "active" : ""}" data-mod="all">${esc(t.allMods)}</button>` +
+          [...mods.entries()].map(([id, lbl]) => `<button class="fchip ${activeMod === id ? "active" : ""}" data-mod="${esc(id)}">${esc(lbl)}</button>`).join("");
+        frow.querySelectorAll(".fchip").forEach((b) => b.addEventListener("click", () => { activeMod = b.dataset.mod; renderRadar(); }));
+
+        const shown = activeMod === "all" ? radarData.commits : radarData.commits.filter((c) => c.signals.some((s) => s.id === activeMod));
+        list.innerHTML = shown.map((c) => `
+          <article class="commit">
+            <div class="c-top">
+              <div><span class="mono" style="font-weight:600;margin-right:8px">${esc(c.date.slice(0, 10))}</span><a class="c-sha mono" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.shortSha)} ↗</a></div>
+              <div class="c-stat mono">${c.fileCount} files · <span style="color:var(--good)">+${c.additions}</span> / <span style="color:var(--bad)">-${c.deletions}</span></div>
+            </div>
+            <div class="sig-list">${c.signals.map((s) => `<span class="sig">${esc(lang === "zh" ? s.zh : s.en)} (${s.fileCount})</span>`).join("")}</div>
+            <ul class="sig-notes">${c.signals.map((s) => `<li>• ${esc(lang === "zh" ? s.impactZh : s.impactEn)}</li>`).join("")}</ul>
+            <div class="files-box mono">${c.notableFiles.slice(0, 7).map((f) => { const cls = f.status === "added" ? "b-add" : f.status === "removed" ? "b-del" : "b-mod"; const tag = f.status === "added" ? "NEW" : f.status === "removed" ? "DEL" : "MOD"; return `<div><span class="${cls}">[${tag}]</span> ${esc(f.path)} (+${f.additions}/-${f.deletions})</div>`; }).join("")}</div>
+          </article>
+        `).join("");
+      }
+
+      function renderText() {
+        const t = I18N[lang];
+        document.getElementById("langBtn").textContent = t.langBtn;
+        document.getElementById("heroTitle").innerHTML = t.heroTitle;
+        document.getElementById("heroDesc").textContent = t.heroDesc;
+        document.getElementById("tabLinter").textContent = t.tabLinter;
+        document.getElementById("tabRadar").textContent = t.tabRadar;
+        document.getElementById("tabGuide").textContent = t.tabGuide;
+        document.getElementById("mPost").textContent = t.mPost;
+        document.getElementById("mReply").textContent = t.mReply;
+        document.getElementById("privacyNote").textContent = t.privacy;
+        document.getElementById("draftInput").placeholder = t.ph;
+        document.getElementById("guideGrid").innerHTML = t.guides.map((g) => `<div class="gcard"><h3>${fmtCode(g.h)}</h3><p>${fmtCode(g.p)}</p></div>`).join("");
+        renderLinter();
+        renderRadar();
+      }
+
+      document.getElementById("langBtn").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; renderText(); });
+      document.getElementById("themeBtn").addEventListener("click", (e) => {
+        const next = document.documentElement.getAttribute("data-theme") === "parchment" ? "titanium" : "parchment";
+        document.documentElement.setAttribute("data-theme", next);
+        e.target.textContent = next === "parchment" ? "Dark" : "Light";
+      });
+      document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      }));
+      document.querySelectorAll("[data-mode]").forEach((btn) => btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        renderLinter();
+      }));
+      document.querySelectorAll("[data-sample]").forEach((btn) => btn.addEventListener("click", () => {
+        const sp = SAMPLES[btn.dataset.sample];
+        mode = sp.mode;
+        document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === mode));
+        document.getElementById("draftInput").value = sp.text;
+        renderLinter();
+      }));
+      document.getElementById("draftInput").addEventListener("input", renderLinter);
+
+      document.getElementById("draftInput").value = SAMPLES[lang === "zh" ? "goodZh" : "goodEn"].text;
+      renderText();
+      fetch("./data/radar.json").then((r) => r.json()).then((d) => { radarData = d; renderRadar(); }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>
