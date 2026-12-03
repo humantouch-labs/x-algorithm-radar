@@ -1,13 +1,16 @@
 // Zero-dependency live commit tracker for xai-org/x-algorithm
-// Pulls real commit diffs via GitHub API, classifies affected ranking/safety modules,
-// and writes data/radar.json, docs/data/radar.json, and CHANGELOG.md.
+// Uses blobless shallow git clone (zero API rate-limit / token issues in GitHub Actions)
+// to extract real commit diffs, classify affected ranking/safety modules,
+// and write data/radar.json, docs/data/radar.json, and CHANGELOG.md.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const UPSTREAM = "xai-org/x-algorithm";
+const UPSTREAM_GIT = `https://github.com/${UPSTREAM}.git`;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_COMMITS = Number(process.env.RADAR_COMMITS || 12);
 
@@ -70,29 +73,93 @@ const MODULE_RULES = [
   },
 ];
 
-async function ghJson(endpoint) {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
-  if (token) {
-    const res = await fetch(`https://api.github.com/${endpoint}`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
-        "User-Agent": "x-algorithm-radar/1.0",
-      },
-    });
-    if (!res.ok) throw new Error(`GitHub API ${res.status} on ${endpoint}`);
-    return res.json();
-  }
+function git(cwd, args) {
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 50 * 1024 * 1024,
+  });
+}
+
+async function fetchRepoMeta(fallback) {
   try {
-    const out = execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
-    return JSON.parse(out);
-  } catch (e) {
-    const res = await fetch(`https://api.github.com/${endpoint}`, {
+    const res = await fetch(`https://api.github.com/repos/${UPSTREAM}`, {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "x-algorithm-radar/1.0" },
     });
-    if (!res.ok) throw new Error(`GitHub API ${res.status} on ${endpoint}`);
-    return res.json();
+    if (res.ok) {
+      const r = await res.json();
+      return {
+        stars: r.stargazers_count || fallback.stars || 0,
+        forks: r.forks_count || fallback.forks || 0,
+        pushedAt: r.pushed_at || fallback.pushedAt || "",
+        defaultBranch: r.default_branch || fallback.defaultBranch || "main",
+      };
+    }
+  } catch {}
+  return fallback;
+}
+
+function parseCommitsFromBareGit(tmpDir, maxCommits) {
+  const rawLog = git(tmpDir, [
+    "log",
+    `-n`,
+    String(maxCommits),
+    "--format=%H%x1f%aI%x1f%s",
+  ]).trim();
+  const rows = rawLog ? rawLog.split(/\r?\n/) : [];
+  const commits = [];
+
+  for (const row of rows) {
+    const [sha, date, message] = row.split("\x1f");
+    if (!sha) continue;
+
+    // Name-status (added/modified/deleted) + numstat (additions/deletions)
+    const nsRaw = git(tmpDir, ["diff-tree", "--no-commit-id", "--name-status", "-r", "--root", sha]).trim();
+    const numRaw = git(tmpDir, ["diff-tree", "--no-commit-id", "--numstat", "-r", "--root", sha]).trim();
+
+    const statusMap = new Map();
+    for (const line of nsRaw ? nsRaw.split(/\r?\n/) : []) {
+      const parts = line.split("\t");
+      const code = (parts[0] || "M")[0];
+      const fname = parts[parts.length - 1];
+      if (!fname) continue;
+      const status = code === "A" ? "added" : code === "D" ? "removed" : "modified";
+      statusMap.set(fname, status);
+    }
+
+    const files = [];
+    let totalAdd = 0;
+    let totalDel = 0;
+    for (const line of numRaw ? numRaw.split(/\r?\n/) : []) {
+      const parts = line.split("\t");
+      if (parts.length < 3) continue;
+      const add = parts[0] === "-" ? 0 : Number(parts[0]) || 0;
+      const del = parts[1] === "-" ? 0 : Number(parts[1]) || 0;
+      const fname = parts.slice(2).join("\t");
+      totalAdd += add;
+      totalDel += del;
+      files.push({
+        filename: fname,
+        status: statusMap.get(fname) || "modified",
+        additions: add,
+        deletions: del,
+      });
+    }
+
+    commits.push({
+      sha,
+      shortSha: sha.slice(0, 8),
+      date: date || "",
+      message: message || "",
+      url: `https://github.com/${UPSTREAM}/commit/${sha}`,
+      fileCount: files.length,
+      additions: totalAdd,
+      deletions: totalDel,
+      signals: classifyCommit(files),
+      notableFiles: notableFiles(files),
+    });
   }
+  return commits;
 }
 
 function classifyCommit(files) {
@@ -166,33 +233,25 @@ function renderChangelog(radar) {
 }
 
 async function main() {
-  const repo = await ghJson(`repos/${UPSTREAM}`);
-  const list = await ghJson(`repos/${UPSTREAM}/commits?per_page=${MAX_COMMITS}`);
-  const commits = [];
-
-  for (const item of list) {
-    const detail = await ghJson(`repos/${UPSTREAM}/commits/${item.sha}`);
-    const files = Array.isArray(detail.files) ? detail.files : [];
-    const signals = classifyCommit(files);
-    commits.push({
-      sha: item.sha,
-      shortSha: item.sha.slice(0, 8),
-      date: item.commit?.author?.date || item.commit?.committer?.date || "",
-      message: (item.commit?.message || "").split("\n")[0],
-      url: item.html_url || `https://github.com/${UPSTREAM}/commit/${item.sha}`,
-      fileCount: files.length,
-      additions: detail.stats?.additions || 0,
-      deletions: detail.stats?.deletions || 0,
-      signals,
-      notableFiles: notableFiles(files),
-    });
-  }
-
   const radarPath = path.join(ROOT, "data", "radar.json");
   let prev = null;
   if (fs.existsSync(radarPath)) {
     try { prev = JSON.parse(fs.readFileSync(radarPath, "utf8")); } catch {}
   }
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "x-algo-radar-"));
+  let commits = [];
+  try {
+    // Shallow clone + partial blobless filter gives exact commit diff trees with zero GitHub API quota cost
+    git(tmpDir, ["clone", "--bare", "--depth", String(MAX_COMMITS + 2), UPSTREAM_GIT, "."]);
+    commits = parseCommitsFromBareGit(tmpDir, MAX_COMMITS);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  const fallbackRepo = prev?.repo || { stars: 0, forks: 0, pushedAt: commits[0]?.date || "", defaultBranch: "main" };
+  const repoMeta = await fetchRepoMeta(fallbackRepo);
+
   const sameCommits =
     prev &&
     Array.isArray(prev.commits) &&
@@ -204,10 +263,10 @@ async function main() {
     upstream: UPSTREAM,
     syncedAt: sameCommits && prev.syncedAt ? prev.syncedAt : new Date().toISOString(),
     repo: {
-      stars: sameCommits && prev.repo ? prev.repo.stars : (repo.stargazers_count || 0),
-      forks: sameCommits && prev.repo ? prev.repo.forks : (repo.forks_count || 0),
-      pushedAt: repo.pushed_at || "",
-      defaultBranch: repo.default_branch || "main",
+      stars: sameCommits && prev.repo ? prev.repo.stars : repoMeta.stars,
+      forks: sameCommits && prev.repo ? prev.repo.forks : repoMeta.forks,
+      pushedAt: repoMeta.pushedAt || commits[0]?.date || "",
+      defaultBranch: repoMeta.defaultBranch || "main",
     },
     commits,
   };

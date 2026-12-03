@@ -21,8 +21,6 @@ jobs:
           node-version: "20"
 
       - name: Fetch latest xai-org/x-algorithm diffs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync-radar.mjs
 
       - name: Commit and push if upstream changed
