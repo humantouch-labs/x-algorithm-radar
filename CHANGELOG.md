@@ -1,7 +1,27 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,492 ★). Last synced: `2026-12-03T09:46:05.979Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,553 ★). Last synced: `2026-12-04T07:59:05.025Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-04 · [`e7afa63d`](https://github.com/xai-org/x-algorithm/commit/e7afa63da5c74739873b29ba8eda293a731f5d78) (+6277 / -1349 across 83 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 6 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 2 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 9 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 32 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 4 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 26 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[MOD]` `abuse-enforcement-service/service-lib/src/safety_checks.rs` (+252/-0)
+- `[MOD]` `home-mixer/query_hydrators/immersive_scoring_sequence_query_hydrator.rs` (+1/-2)
+- `[MOD]` `abuse-enforcement-service/service-lib/src/safety_audit_tests.rs` (+203/-0)
+- `[MOD]` `phoenix/crates/serving/xai-recsys-engine/src/checkpoint_store.rs` (+2047/-107)
+- `[NEW]` `phoenix/crates/serving/xai-recsys-engine/src/ocdbt_index.rs` (+880/-0)
+- `[NEW]` `phoenix/crates/serving/xai-recsys-engine/src/emb_table_o2.rs` (+671/-0)
+- `[NEW]` `phoenix/xrex/utils/aot_precompile_status.py` (+279/-0)
+- `[NEW]` `home-mixer/candidate_hydrators/soft_nsfw_label_hydrator.rs` (+273/-0)
 
 ## 2026-12-03 · [`f8902ae4`](https://github.com/xai-org/x-algorithm/commit/f8902ae4badffed982cf2fabc7fbbf27123c8a96) (+9486 / -1911 across 134 files)
 
@@ -217,23 +237,3 @@
 - `[MOD]` `visibility-filtering/hydration/sources/safety_labels.rs` (+79/-9)
 - `[MOD]` `visibility-filtering/get_safety_labels.rs` (+44/-2)
 - `[MOD]` `visibility-filtering/rules/safety_level.rs` (+27/-12)
-
-## 2026-11-12 · [`cec61682`](https://github.com/xai-org/x-algorithm/commit/cec61682937a4899360a340acba9e9b9bb8f43e3) (+6796 / -6044 across 163 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 3 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 12 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Author & Post Engagement Signals (作者与帖子互动信号)** — 16 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 9 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 1 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 37 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[MOD]` `safety-label-source/remote.rs` (+150/-247)
-- `[MOD]` `visibility-filtering-client/tweet_safety_label.rs` (+188/-175)
-- `[MOD]` `safety-label-source/dragonfly.rs` (+151/-176)
-- `[MOD]` `safety-label-source/source.rs` (+77/-48)
-- `[MOD]` `home-mixer/filters/retweet_deduplication_filter.rs` (+65/-17)
-- `[MOD]` `safety-label-source/connect.rs` (+11/-31)
-- `[MOD]` `safety-label-source/metrics.rs` (+25/-13)
-- `[MOD]` `visibility-filtering/hydration/sources/safety_labels.rs` (+4/-14)
