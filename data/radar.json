@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "upstream": "xai-org/x-algorithm",
-  "syncedAt": "2026-12-05T20:36:05.134Z",
+  "syncedAt": "2026-12-08T18:39:11.628Z",
   "repo": {
     "stars": 34575,
     "forks": 5558,
@@ -9,6 +9,175 @@
     "defaultBranch": "main"
   },
   "commits": [
+    {
+      "sha": "c0101e4d732a6dd950a7eddcb428405a01565365",
+      "shortSha": "c0101e4d",
+      "date": "2026-12-08T04:09:33Z",
+      "message": "Open-source X Recommendation Algorithm",
+      "url": "https://github.com/xai-org/x-algorithm/commit/c0101e4d732a6dd950a7eddcb428405a01565365",
+      "fileCount": 184,
+      "additions": 22832,
+      "deletions": 8025,
+      "signals": [
+        {
+          "id": "abuse-dedup",
+          "en": "Anti-Spam & Dedup Enforcement",
+          "zh": "反垃圾与去重拦截",
+          "impactEn": "Tightens duplicate/spam detection caches and abuse decision pipelines.",
+          "impactZh": "收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。",
+          "fileCount": 7,
+          "sampleFiles": [
+            "abuse-enforcement-service/service-lib/src/backfill.rs",
+            "abuse-enforcement-service/service-lib/src/config.rs",
+            "abuse-enforcement-service/service-lib/src/lib.rs",
+            "abuse-enforcement-service/service-lib/src/metrics.rs"
+          ]
+        },
+        {
+          "id": "sentiment-safety",
+          "en": "Negative Sentiment & Content Safety",
+          "zh": "负面情绪降权与内容安全",
+          "impactEn": "Updates automated negativity labels, demotion multipliers, or safety classifiers.",
+          "impactZh": "更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。",
+          "fileCount": 17,
+          "sampleFiles": [
+            "abuse-enforcement-service/service-lib/src/safety_audit_tests.rs",
+            "safety-label-source/connect.rs",
+            "safety-label-source/decode.rs",
+            "safety-label-source/dragonfly.rs"
+          ]
+        },
+        {
+          "id": "engagement-hydrator",
+          "en": "Author & Post Engagement Signals",
+          "zh": "作者与帖子互动信号",
+          "impactEn": "Refines how real-time post/author engagement counts hydrate into the ranker.",
+          "impactZh": "优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。",
+          "fileCount": 7,
+          "sampleFiles": [
+            "home-mixer/candidate_hydrators/soft_nsfw_label_hydrator.rs",
+            "home-mixer/query_hydrators/cached_posts_query_hydrator.rs",
+            "home-mixer/query_hydrators/mod.rs",
+            "home-mixer/query_hydrators/served_history_query_hydrator.rs"
+          ]
+        },
+        {
+          "id": "phoenix-model",
+          "en": "Phoenix Ranking Model",
+          "zh": "Phoenix 推荐模型核心",
+          "impactEn": "Updates core transformer ranking pipeline, serving engine, or candidate scoring.",
+          "impactZh": "更新核心推荐排序模型、推理网关或候选帖打分流程。",
+          "fileCount": 18,
+          "sampleFiles": [
+            "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs",
+            "home-mixer/scorers/phoenix_scorer.rs",
+            "home-mixer/scorers/vm_ranker.rs",
+            "phoenix/crates/serving/xai-recsys-engine/src/adler32.rs"
+          ]
+        },
+        {
+          "id": "grox-pipeline",
+          "en": "Grok / Grox Annotation Flows",
+          "zh": "Grok 内容理解与标注流",
+          "impactEn": "Modifies LLM-powered post/media understanding and offline/streaming annotation tasks.",
+          "impactZh": "调整大模型对图文内容的理解、流式标注与特征提取任务。",
+          "fileCount": 3,
+          "sampleFiles": [
+            "grox/core/clients/nightowl_client.py",
+            "grox/core/data_loaders/data_types.py",
+            "grox/core/data_loaders/media_loader.py"
+          ]
+        },
+        {
+          "id": "home-mixer",
+          "en": "For You Home Mixer",
+          "zh": "「为你推荐」主混合器",
+          "impactEn": "Changes candidate filtering, caching, pagination, or feed assembly in For You.",
+          "impactZh": "改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。",
+          "fileCount": 20,
+          "sampleFiles": [
+            "home-mixer/ads/multi_risk_blender.rs",
+            "home-mixer/candidate_hydrators/soft_nsfw_label_hydrator.rs",
+            "home-mixer/candidate_pipeline/for_you_candidate_pipeline.rs",
+            "home-mixer/candidate_pipeline/mod.rs"
+          ]
+        }
+      ],
+      "notableFiles": [
+        {
+          "path": "safety-label-source/dragonfly/invalidator.rs",
+          "status": "modified",
+          "additions": 514,
+          "deletions": 25
+        },
+        {
+          "path": "visibility-filtering-client/tweet_safety_label.rs",
+          "status": "modified",
+          "additions": 80,
+          "deletions": 92
+        },
+        {
+          "path": "visibility-filtering/rules/safety_level.rs",
+          "status": "modified",
+          "additions": 58,
+          "deletions": 19
+        },
+        {
+          "path": "safety-label-source/source.rs",
+          "status": "modified",
+          "additions": 58,
+          "deletions": 9
+        },
+        {
+          "path": "safety-label-source/dragonfly/cache.rs",
+          "status": "modified",
+          "additions": 53,
+          "deletions": 0
+        },
+        {
+          "path": "safety-label-source/connect.rs",
+          "status": "modified",
+          "additions": 39,
+          "deletions": 10
+        },
+        {
+          "path": "safety-label-source/dragonfly/shadow.rs",
+          "status": "modified",
+          "additions": 20,
+          "deletions": 0
+        },
+        {
+          "path": "visibility-filtering/get_safety_labels.rs",
+          "status": "modified",
+          "additions": 13,
+          "deletions": 0
+        },
+        {
+          "path": "safety-label-source/dragonfly.rs",
+          "status": "modified",
+          "additions": 10,
+          "deletions": 1
+        },
+        {
+          "path": "safety-label-source/decode.rs",
+          "status": "modified",
+          "additions": 8,
+          "deletions": 2
+        },
+        {
+          "path": "safety-label-source/remote.rs",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 1
+        },
+        {
+          "path": "safety-label-source/dragonfly/envelope.rs",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 2
+        }
+      ]
+    },
     {
       "sha": "e19d150d054046b0df526ebd21ac50d818167626",
       "shortSha": "e19d150d",
@@ -1808,110 +1977,6 @@
           "status": "modified",
           "additions": 79,
           "deletions": 11
-        }
-      ]
-    },
-    {
-      "sha": "30647a85a20cbdd114169beb9973680c4dc4f401",
-      "shortSha": "30647a85",
-      "date": "2026-11-14T19:11:31Z",
-      "message": "Open-source X Recommendation Algorithm",
-      "url": "https://github.com/xai-org/x-algorithm/commit/30647a85a20cbdd114169beb9973680c4dc4f401",
-      "fileCount": 9,
-      "additions": 106,
-      "deletions": 62,
-      "signals": [
-        {
-          "id": "sentiment-safety",
-          "en": "Negative Sentiment & Content Safety",
-          "zh": "负面情绪降权与内容安全",
-          "impactEn": "Updates automated negativity labels, demotion multipliers, or safety classifiers.",
-          "impactZh": "更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。",
-          "fileCount": 1,
-          "sampleFiles": [
-            "grox/flows/ptos/task_safety_ptos_many_media.py"
-          ]
-        },
-        {
-          "id": "grox-pipeline",
-          "en": "Grok / Grox Annotation Flows",
-          "zh": "Grok 内容理解与标注流",
-          "impactEn": "Modifies LLM-powered post/media understanding and offline/streaming annotation tasks.",
-          "impactZh": "调整大模型对图文内容的理解、流式标注与特征提取任务。",
-          "fileCount": 8,
-          "sampleFiles": [
-            "grox/config/config.py",
-            "grox/core/data_loaders/data_types.py",
-            "grox/core/data_loaders/media_loader.py",
-            "grox/core/data_loaders/media_processor.py"
-          ]
-        },
-        {
-          "id": "home-mixer",
-          "en": "For You Home Mixer",
-          "zh": "「为你推荐」主混合器",
-          "impactEn": "Changes candidate filtering, caching, pagination, or feed assembly in For You.",
-          "impactZh": "改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。",
-          "fileCount": 1,
-          "sampleFiles": [
-            "home-mixer/params/param.rs"
-          ]
-        }
-      ],
-      "notableFiles": [
-        {
-          "path": "grox/flows/ptos/task_safety_ptos_many_media.py",
-          "status": "modified",
-          "additions": 5,
-          "deletions": 3
-        },
-        {
-          "path": "grox/core/data_loaders/media_loader.py",
-          "status": "modified",
-          "additions": 75,
-          "deletions": 10
-        },
-        {
-          "path": "grox/libs/html_render/tweet_render_for_grox.py",
-          "status": "modified",
-          "additions": 0,
-          "deletions": 45
-        },
-        {
-          "path": "grox/libs/video_tools/image.py",
-          "status": "modified",
-          "additions": 14,
-          "deletions": 0
-        },
-        {
-          "path": "grox/core/lm/post.py",
-          "status": "modified",
-          "additions": 6,
-          "deletions": 0
-        },
-        {
-          "path": "home-mixer/params/param.rs",
-          "status": "modified",
-          "additions": 3,
-          "deletions": 3
-        },
-        {
-          "path": "grox/config/config.py",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1
-        },
-        {
-          "path": "grox/core/data_loaders/data_types.py",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 0
-        },
-        {
-          "path": "grox/core/data_loaders/media_processor.py",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 0
         }
       ]
     }

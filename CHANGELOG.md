@@ -1,7 +1,27 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,575 ★). Last synced: `2026-12-05T20:36:05.134Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,575 ★). Last synced: `2026-12-08T18:39:11.628Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-08 · [`c0101e4d`](https://github.com/xai-org/x-algorithm/commit/c0101e4d732a6dd950a7eddcb428405a01565365) (+22832 / -8025 across 184 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 7 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 17 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 7 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 18 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 3 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 20 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[MOD]` `safety-label-source/dragonfly/invalidator.rs` (+514/-25)
+- `[MOD]` `visibility-filtering-client/tweet_safety_label.rs` (+80/-92)
+- `[MOD]` `visibility-filtering/rules/safety_level.rs` (+58/-19)
+- `[MOD]` `safety-label-source/source.rs` (+58/-9)
+- `[MOD]` `safety-label-source/dragonfly/cache.rs` (+53/-0)
+- `[MOD]` `safety-label-source/connect.rs` (+39/-10)
+- `[MOD]` `safety-label-source/dragonfly/shadow.rs` (+20/-0)
+- `[MOD]` `visibility-filtering/get_safety_labels.rs` (+13/-0)
 
 ## 2026-12-05 · [`e19d150d`](https://github.com/xai-org/x-algorithm/commit/e19d150d054046b0df526ebd21ac50d818167626) (+8072 / -3286 across 65 files)
 
@@ -220,20 +240,3 @@
 - `[NEW]` `home-mixer/query_hydrators/ads_user_state_query_hydrator.rs` (+24/-0)
 - `[MOD]` `phoenix/xrex/models/page_rl.py` (+163/-34)
 - `[MOD]` `home-mixer/models/candidate.rs` (+112/-13)
-
-## 2026-11-14 · [`30647a85`](https://github.com/xai-org/x-algorithm/commit/30647a85a20cbdd114169beb9973680c4dc4f401) (+106 / -62 across 9 files)
-
-**Signals / 核心变动模块：**
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 1 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 8 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 1 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[MOD]` `grox/flows/ptos/task_safety_ptos_many_media.py` (+5/-3)
-- `[MOD]` `grox/core/data_loaders/media_loader.py` (+75/-10)
-- `[MOD]` `grox/libs/html_render/tweet_render_for_grox.py` (+0/-45)
-- `[MOD]` `grox/libs/video_tools/image.py` (+14/-0)
-- `[MOD]` `grox/core/lm/post.py` (+6/-0)
-- `[MOD]` `home-mixer/params/param.rs` (+3/-3)
-- `[MOD]` `grox/config/config.py` (+1/-1)
-- `[MOD]` `grox/core/data_loaders/data_types.py` (+1/-0)
