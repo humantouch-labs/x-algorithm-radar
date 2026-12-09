@@ -1,7 +1,26 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,575 ★). Last synced: `2026-12-08T18:39:11.628Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,691 ★). Last synced: `2026-12-09T11:34:26.759Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-09 · [`b69f594d`](https://github.com/xai-org/x-algorithm/commit/b69f594d9f89fbf80c45f57fc27737135c07f450) (+16574 / -10664 across 188 files)
+
+**Signals / 核心变动模块：**
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 20 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 8 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 28 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 4 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 20 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[MOD]` `safety-label-source/remote.rs` (+1005/-155)
+- `[NEW]` `safety-label-source/response.rs` (+470/-0)
+- `[MOD]` `safety-label-source/decode.rs` (+143/-505)
+- `[NEW]` `safety-label-source/strato_warm.rs` (+109/-0)
+- `[MOD]` `safety-label-source/dragonfly/envelope.rs` (+337/-98)
+- `[MOD]` `safety-label-source/dragonfly/cache.rs` (+299/-126)
+- `[MOD]` `safety-label-source/metrics.rs` (+200/-213)
+- `[MOD]` `visibility-filtering/get_safety_labels.rs` (+19/-262)
 
 ## 2026-12-08 · [`c0101e4d`](https://github.com/xai-org/x-algorithm/commit/c0101e4d732a6dd950a7eddcb428405a01565365) (+22832 / -8025 across 184 files)
 
@@ -220,23 +239,3 @@
 - `[MOD]` `abuse-enforcement-service/service-lib/src/service.rs` (+332/-12)
 - `[MOD]` `xai-value-model/scoring.rs` (+238/-1)
 - `[MOD]` `phoenix/crates/common/xai-recsys/src/util.rs` (+221/-8)
-
-## 2026-11-17 · [`a284320b`](https://github.com/xai-org/x-algorithm/commit/a284320b66a9dce35e6f5d6b052ee308eeb12326) (+2351 / -222 across 68 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 1 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 5 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Author & Post Engagement Signals (作者与帖子互动信号)** — 5 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 21 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 8 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 27 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[MOD]` `grox/flows/ptos/task_safety_ptos_many_media.py` (+44/-7)
-- `[MOD]` `grox/flows/ptos/task_safety_ptos_policy.py` (+1/-10)
-- `[NEW]` `phoenix/xrex/models/page_critic_only.py` (+319/-0)
-- `[NEW]` `vm-ranker/sid_client.rs` (+168/-0)
-- `[NEW]` `home-mixer/ads/user_load.rs` (+141/-0)
-- `[NEW]` `home-mixer/query_hydrators/ads_user_state_query_hydrator.rs` (+24/-0)
-- `[MOD]` `phoenix/xrex/models/page_rl.py` (+163/-34)
-- `[MOD]` `home-mixer/models/candidate.rs` (+112/-13)
