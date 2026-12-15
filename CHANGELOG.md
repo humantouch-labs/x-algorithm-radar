@@ -1,7 +1,27 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,743 ★). Last synced: `2026-12-11T15:15:59.211Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,783 ★). Last synced: `2026-12-15T14:00:36.005Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-15 · [`613091db`](https://github.com/xai-org/x-algorithm/commit/613091db2800fe843e3a3957eb3edf44e71215aa) (+5844 / -907 across 99 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 1 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 25 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 4 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 32 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 16 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 23 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[MOD]` `safety-label-source/source.rs` (+789/-211)
+- `[NEW]` `safety-label-source/encoded.rs` (+223/-0)
+- `[NEW]` `grox/flows/ptos/plan_safety_ptos_general_overlay_video.py` (+57/-0)
+- `[NEW]` `grox/flows/ptos/task_safety_ptos_general_overlay_video_filter.py` (+48/-0)
+- `[MOD]` `safety-label-source/response.rs` (+181/-52)
+- `[MOD]` `safety-label-source/consistency.rs` (+118/-9)
+- `[MOD]` `visibility-filtering-client/tweet_safety_label.rs` (+39/-32)
+- `[MOD]` `safety-label-source/decode.rs` (+64/-3)
 
 ## 2026-12-11 · [`0045f531`](https://github.com/xai-org/x-algorithm/commit/0045f531483f4797cfba9f326aa1faec5931761d) (+1617 / -170 across 28 files)
 
@@ -219,22 +239,3 @@
 - `[NEW]` `phoenix/xrex/models/recsys_overarch.py` (+52/-0)
 - `[NEW]` `phoenix/xrex/models/recsys_distillation_loss.py` (+46/-0)
 - `[NEW]` `home-mixer/query_hydrators/under_the_hood_setting_query_hydrator.rs` (+35/-0)
-
-## 2026-11-20 · [`ed78e064`](https://github.com/xai-org/x-algorithm/commit/ed78e0645cfafcd026cfc1fd0da964f630533334) (+2191 / -310 across 49 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 9 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 1 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 23 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 2 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 13 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[MOD]` `abuse-enforcement-service/service-lib/src/dedup_cache.rs` (+104/-13)
-- `[NEW]` `under-the-hood/jetfuel/routes/timeline_trace.tsx` (+61/-0)
-- `[NEW]` `under-the-hood/jetfuel/routes/actions/set_home_enabled.tsx` (+20/-0)
-- `[MOD]` `abuse-enforcement-service/service-lib/src/lib.rs` (+224/-6)
-- `[MOD]` `phoenix/crates/common/xai-recsys/src/util.rs` (+156/-2)
-- `[MOD]` `phoenix/crates/serving/xai-recsys-proto/src/purchase_value.rs` (+104/-40)
-- `[MOD]` `phoenix/xrex/data/recsys/recsys_batch.py` (+91/-20)
-- `[MOD]` `phoenix/xrex/data/streaming/history_url_embedding.py` (+58/-46)
