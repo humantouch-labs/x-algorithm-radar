@@ -1,7 +1,28 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,783 ★). Last synced: `2026-12-15T14:00:36.005Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-16T08:39:19.864Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-16 · [`716b6831`](https://github.com/xai-org/x-algorithm/commit/716b683178296a7b109de7c3b16273d7d2ebb040) (+10888 / -7859 across 144 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 19 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Reply Ranking & Invited Replies (回复排序与受邀回复权重)** — 3 files: Adjusts how replies are scored and how author/invited replies are prioritized. / 调整评论区回复质量打分与受邀/楼主互动优先级，低质水评更容易沉底。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 19 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 4 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 29 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 3 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 22 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[DEL]` `safety-label-source/dragonfly/shadow.rs` (+0/-1481)
+- `[DEL]` `safety-label-source/dragonfly/cache.rs` (+0/-1045)
+- `[DEL]` `safety-label-source/dragonfly/invalidator.rs` (+0/-761)
+- `[DEL]` `safety-label-source/dragonfly/envelope.rs` (+0/-715)
+- `[MOD]` `abuse-enforcement-service/service-lib/src/invited_reply.rs` (+628/-27)
+- `[DEL]` `safety-label-source/dragonfly.rs` (+0/-505)
+- `[MOD]` `safety-label-source/source.rs` (+137/-325)
+- `[MOD]` `safety-label-source/remote.rs` (+140/-301)
 
 ## 2026-12-15 · [`613091db`](https://github.com/xai-org/x-algorithm/commit/613091db2800fe843e3a3957eb3edf44e71215aa) (+5844 / -907 across 99 files)
 
@@ -219,23 +240,3 @@
 - `[NEW]` `home-mixer/sources/popular_video_source.rs` (+64/-0)
 - `[MOD]` `phoenix/xrex/data/rust_kafka_recsys.py` (+171/-20)
 - `[MOD]` `phoenix/crates/serving/xai-recsys-engine/src/bin/checkpoint_server.rs` (+130/-47)
-
-## 2026-11-21 · [`269340ce`](https://github.com/xai-org/x-algorithm/commit/269340ce2eb8ca785bafa4f2c17a2e8b752bccd3) (+2575 / -321 across 58 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 10 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 4 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Author & Post Engagement Signals (作者与帖子互动信号)** — 3 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 22 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 4 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 12 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[MOD]` `grox/flows/ptos/task_write_safety_post_annotations_result_sink.py` (+27/-12)
-- `[MOD]` `abuse-enforcement-service/service-lib/src/safety_audit_tests.rs` (+1/-1)
-- `[NEW]` `phoenix/xrex/models/recsys_overarch_model.py` (+263/-0)
-- `[NEW]` `phoenix-rankall/src/processor/sid_popular_video_processor.rs` (+167/-0)
-- `[NEW]` `phoenix/xrex/data/recsys/teacher_distill.py` (+88/-0)
-- `[NEW]` `phoenix/xrex/models/recsys_overarch.py` (+52/-0)
-- `[NEW]` `phoenix/xrex/models/recsys_distillation_loss.py` (+46/-0)
-- `[NEW]` `home-mixer/query_hydrators/under_the_hood_setting_query_hydrator.rs` (+35/-0)
