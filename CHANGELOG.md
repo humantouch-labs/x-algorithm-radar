@@ -1,7 +1,27 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-16T08:39:19.864Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-17T22:10:29.551Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-17 · [`309040d8`](https://github.com/xai-org/x-algorithm/commit/309040d8cd96f381f322f477d33d231975821a98) (+3224 / -3146 across 96 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 17 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 5 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 3 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 20 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 1 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 23 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[DEL]` `visibility-filtering-client/tweet_safety_label.rs` (+0/-647)
+- `[MOD]` `visibility-filtering/hydration/sources/safety_labels.rs` (+17/-77)
+- `[MOD]` `safety-label-source/source.rs` (+40/-4)
+- `[MOD]` `home-mixer/candidate_hydrators/ads_brand_safety_vf_hydrator.rs` (+2/-2)
+- `[MOD]` `abuse-enforcement-service/service-lib/src/safety_audit_tests.rs` (+2/-0)
+- `[NEW]` `visibility-filtering/clients/sls_client.rs` (+602/-0)
+- `[MOD]` `visibility-filtering-client/vf_rpc.rs` (+64/-562)
+- `[MOD]` `visibility-filtering/filter_tweets.rs` (+4/-351)
 
 ## 2026-12-16 · [`716b6831`](https://github.com/xai-org/x-algorithm/commit/716b683178296a7b109de7c3b16273d7d2ebb040) (+10888 / -7859 across 144 files)
 
@@ -220,23 +240,3 @@
 - `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/error.rs` (+38/-0)
 - `[NEW]` `phoenix/crates/x-product/xai-user-debias/Cargo.toml` (+17/-0)
 - `[MOD]` `phoenix/xrex/models/recsys_model.py` (+307/-27)
-
-## 2026-11-24 · [`e005f952`](https://github.com/xai-org/x-algorithm/commit/e005f9528e504596f2c024a274d5fb533ce6488a) (+8069 / -160 across 33 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 10 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Reply Ranking & Invited Replies (回复排序与受邀回复权重)** — 2 files: Adjusts how replies are scored and how author/invited replies are prioritized. / 调整评论区回复质量打分与受邀/楼主互动优先级，低质水评更容易沉底。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 2 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 13 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 3 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 8 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[NEW]` `abuse-enforcement-service/service-lib/src/invited_reply.rs` (+385/-0)
-- `[MOD]` `abuse-enforcement-service/service-lib/src/safety_checks.rs` (+133/-4)
-- `[NEW]` `abuse-enforcement-service/service-lib/src/invited_reply_path_tests.rs` (+268/-0)
-- `[NEW]` `phoenix/crates/serving/xai-recsys-engine/src/checkpoint_gateway.rs` (+2179/-0)
-- `[NEW]` `phoenix/crates/serving/xai-recsys-engine/src/checkpoint_policy.rs` (+1585/-0)
-- `[NEW]` `home-mixer/sources/popular_video_source.rs` (+64/-0)
-- `[MOD]` `phoenix/xrex/data/rust_kafka_recsys.py` (+171/-20)
-- `[MOD]` `phoenix/crates/serving/xai-recsys-engine/src/bin/checkpoint_server.rs` (+130/-47)
