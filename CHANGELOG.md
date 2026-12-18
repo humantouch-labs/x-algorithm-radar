@@ -1,7 +1,26 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-17T22:10:29.551Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-18T12:54:40.209Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-18 · [`706805eb`](https://github.com/xai-org/x-algorithm/commit/706805eb64838b32149655d53aad106794f71122) (+11029 / -14526 across 124 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 6 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 16 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 15 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 4 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 5 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[DEL]` `safety-label-source/source.rs` (+0/-1810)
+- `[DEL]` `safety-label-source/remote.rs` (+0/-1620)
+- `[DEL]` `safety-label-source/decode.rs` (+0/-936)
+- `[DEL]` `safety-label-source/consistency.rs` (+0/-884)
+- `[DEL]` `safety-label-source/response.rs` (+0/-429)
+- `[DEL]` `safety-label-source/connect.rs` (+0/-315)
+- `[DEL]` `safety-label-source/encoded.rs` (+0/-223)
+- `[DEL]` `safety-label-source/metrics.rs` (+0/-159)
 
 ## 2026-12-17 · [`309040d8`](https://github.com/xai-org/x-algorithm/commit/309040d8cd96f381f322f477d33d231975821a98) (+3224 / -3146 across 96 files)
 
@@ -221,22 +240,3 @@
 - `[MOD]` `home-mixer/filters/new_user_min_engagement_filter.rs` (+397/-34)
 - `[MOD]` `safety-label-source/decode.rs` (+89/-6)
 - `[MOD]` `grox/flows/upa/state_post_safety.py` (+27/-1)
-
-## 2026-11-25 · [`52d45989`](https://github.com/xai-org/x-algorithm/commit/52d45989090e63992ba04e4f6cfccd73bf8cc05c) (+4386 / -118 across 50 files)
-
-**Signals / 核心变动模块：**
-- **Reply Ranking & Invited Replies (回复排序与受邀回复权重)** — 1 files: Adjusts how replies are scored and how author/invited replies are prioritized. / 调整评论区回复质量打分与受邀/楼主互动优先级，低质水评更容易沉底。
-- **Author & Post Engagement Signals (作者与帖子互动信号)** — 2 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 34 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 2 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 14 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/features.rs` (+666/-0)
-- `[MOD]` `phoenix/crates/common/xai-recsys/src/util.rs` (+1008/-3)
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/model.rs` (+495/-0)
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/arrow.rs` (+226/-0)
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/lib.rs` (+59/-0)
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/src/error.rs` (+38/-0)
-- `[NEW]` `phoenix/crates/x-product/xai-user-debias/Cargo.toml` (+17/-0)
-- `[MOD]` `phoenix/xrex/models/recsys_model.py` (+307/-27)
