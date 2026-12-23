@@ -1,7 +1,28 @@
 # X Algorithm Radar — Live Commit Changelog
 
-> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,804 ★). Last synced: `2026-12-18T12:54:40.209Z`.
+> Auto-tracked from [`xai-org/x-algorithm`](https://github.com/xai-org/x-algorithm) (34,927 ★). Last synced: `2026-12-23T06:08:36.991Z`.
 > Because upstream publishes every sync with the same generic commit message (`Open-source X Recommendation Algorithm`), this changelog breaks down **which ranking, reply, dedup, and safety files actually changed**.
+
+## 2026-12-23 · [`7e15606a`](https://github.com/xai-org/x-algorithm/commit/7e15606a396122627075f34345461fa9090c8ac2) (+49623 / -6443 across 246 files)
+
+**Signals / 核心变动模块：**
+- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 5 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
+- **Reply Ranking & Invited Replies (回复排序与受邀回复权重)** — 1 files: Adjusts how replies are scored and how author/invited replies are prioritized. / 调整评论区回复质量打分与受邀/楼主互动优先级，低质水评更容易沉底。
+- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 39 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
+- **Author & Post Engagement Signals (作者与帖子互动信号)** — 5 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
+- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 60 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
+- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 17 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
+- **For You Home Mixer (「为你推荐」主混合器)** — 29 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
+
+**Key Files / 关键文件：**
+- `[NEW]` `safety-label-store/l1_cache.rs` (+1995/-0)
+- `[NEW]` `safety-label-store/store.rs` (+1844/-0)
+- `[NEW]` `safety-label-store/l1_invalidator.rs` (+1715/-0)
+- `[NEW]` `safety-label-store-types/mval_safety_label_map.rs` (+1647/-0)
+- `[NEW]` `safety-label-store/remote.rs` (+1597/-0)
+- `[NEW]` `safety-label-store-client/thrift_client.rs` (+1568/-0)
+- `[NEW]` `safety-label-store/consistency.rs` (+1458/-0)
+- `[NEW]` `safety-label-store/server.rs` (+983/-0)
 
 ## 2026-12-18 · [`706805eb`](https://github.com/xai-org/x-algorithm/commit/706805eb64838b32149655d53aad106794f71122) (+11029 / -14526 across 124 files)
 
@@ -220,23 +241,3 @@
 - `[MOD]` `abuse-enforcement-service/service-lib/src/invited_reply.rs` (+70/-4)
 - `[MOD]` `visibility-filtering-client/tweet_safety_label.rs` (+45/-25)
 - `[MOD]` `safety-label-source/metrics.rs` (+16/-34)
-
-## 2026-12-02 · [`134239eb`](https://github.com/xai-org/x-algorithm/commit/134239ebb5283c0bc824e76800ceb1e2a0a092ec) (+5787 / -625 across 108 files)
-
-**Signals / 核心变动模块：**
-- **Anti-Spam & Dedup Enforcement (反垃圾与去重拦截)** — 6 files: Tightens duplicate/spam detection caches and abuse decision pipelines. / 收紧重复文案/刷屏缓存与滥用判定链路，模板化或高频重复互动更易被拦截。
-- **Negative Sentiment & Content Safety (负面情绪降权与内容安全)** — 10 files: Updates automated negativity labels, demotion multipliers, or safety classifiers. / 更新负面情绪标签、引战/纯发泄降权系数及内容安全分类器。
-- **Author & Post Engagement Signals (作者与帖子互动信号)** — 10 files: Refines how real-time post/author engagement counts hydrate into the ranker. / 优化帖子与作者历史互动信号的实时注入，影响冷启动与沉浸流分发。
-- **Phoenix Ranking Model (Phoenix 推荐模型核心)** — 34 files: Updates core transformer ranking pipeline, serving engine, or candidate scoring. / 更新核心推荐排序模型、推理网关或候选帖打分流程。
-- **Grok / Grox Annotation Flows (Grok 内容理解与标注流)** — 18 files: Modifies LLM-powered post/media understanding and offline/streaming annotation tasks. / 调整大模型对图文内容的理解、流式标注与特征提取任务。
-- **For You Home Mixer (「为你推荐」主混合器)** — 34 files: Changes candidate filtering, caching, pagination, or feed assembly in For You. / 改动「为你推荐」时间线的候选过滤、缓存策略或流组装规则。
-
-**Key Files / 关键文件：**
-- `[NEW]` `vm-ranker/scoring/content_dedup.rs` (+158/-0)
-- `[NEW]` `home-mixer/candidate_hydrators/author_engagement_counts_hydrator.rs` (+150/-0)
-- `[NEW]` `vm-ranker/scoring/negativity_demotion.rs` (+140/-0)
-- `[NEW]` `home-mixer/clients/author_engagement_counts_client.rs` (+126/-0)
-- `[NEW]` `grox/flows/upa/task_apply_negative_sentiment_label.py` (+36/-0)
-- `[MOD]` `home-mixer/filters/new_user_min_engagement_filter.rs` (+397/-34)
-- `[MOD]` `safety-label-source/decode.rs` (+89/-6)
-- `[MOD]` `grox/flows/upa/state_post_safety.py` (+27/-1)
